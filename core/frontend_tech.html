@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 24px; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; }
+      .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; min-width: 220px; }
+      .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-weight: 600; }
+      .badge.green { background: #e8f5e9; color: #1b5e20; }
+      .badge.yellow { background: #fff8e1; color: #ff6f00; }
+      .badge.red { background: #ffebee; color: #b71c1c; }
+      .kpi { font-size: 22px; font-weight: 700; }
+      .unit { opacity: 0.7; font-size: 12px; margin-left: 4px; }
+      .title { font-weight: 700; margin-bottom: 6px; }
+      .delta { font-size: 12px; }
+      button { padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+      .primary { background: #111827; color: white; }
+      pre { background:#f9fafb; border:1px solid #eee; padding:12px; border-radius:8px; overflow:auto; }
+    </style>
+  </head>
+  <body>
+    <h1>GÉNESIS — Panel Técnico</h1>
+    <div id="trust" style="margin:12px 0;"></div>
+    <h3>KPIs (con delta vs meta)</h3>
+    <div id="kpis" class="row"></div>
+    <h3>Narrativa operativa</h3>
+    <div id="narrative" class="card"></div>
+    <h3>Acciones</h3>
+    <div class="row">
+      <div class="card">
+        <div class="title">Ingesta de evento (demo)</div>
+        <button id="btn-action" class="primary">Enviar evento de prueba</button>
+      </div>
+      <div class="card">
+        <div class="title">API</div>
+        <div class="delta">POST <code>?type=ingest_event</code> o <code>?type=get_state</code></div>
+        <pre id="curl"></pre>
+      </div>
+    </div>
+    <script>
+      function trustBadge(score) {
+        let cls = 'green', label = 'Confiable';
+        if (score < 60) { cls = 'red'; label = 'Bloqueado'; }
+        else if (score < 75) { cls = 'yellow'; label = 'Vigilancia'; }
+        return `<span class="badge ${cls}">Trust Score: ${score} — ${label}</span>`
+      }
+      function delta(k) {
+        const d = (Number(k.value) - Number(k.target)) || 0;
+        const sign = d > 0 ? '+' : (d < 0 ? '−' : '±');
+        return `${sign}${Math.abs(d)} ${k.unit}`;
+      }
+      function render(state) {
+        document.getElementById('trust').innerHTML = trustBadge(state.trustScore) +
+          (state.autopilotBlocked ? ' <span class="badge red">Autopilot OFF</span>' : ' <span class="badge green">Autopilot ON</span>');
+        const kpiHtml = state.kpis.map(k => `
+          <div class="card">
+            <div class="title">${k.kpi}</div>
+            <div class="kpi">${k.value}<span class="unit">${k.unit}</span></div>
+            <div class="delta">Meta: ${k.target} ${k.unit} · Δ ${delta(k)}</div>
+          </div>
+        `).join('');
+        document.getElementById('kpis').innerHTML = kpiHtml;
+        document.getElementById('narrative').textContent = state.narrative;
+        const url = location.href.split('?')[0];
+        const curl = `curl -X POST "${url}" -H "Content-Type: application/json" -d '{"type":"ingest_event","source":"cli","payload":{"demo":true}}'`;
+        document.getElementById('curl').textContent = curl;
+        document.getElementById('btn-action').disabled = state.autopilotBlocked;
+      }
+      function refresh() { google.script.run.withSuccessHandler(render).getState(); }
+      refresh();
+      document.getElementById('btn-action').addEventListener('click', function() {
+        google.script.run.withSuccessHandler(refresh).ingestTestEvent();
+      });
+    </script>
+  </body>
+</html>

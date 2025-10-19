@@ -1,0 +1,9 @@
+# GENESIS — Next actions (hoy)
+1) Objetivo principal: **Desplegar y configurar** GENESIS en producción con alertas y branding.
+2) Confígurame estas variables (Props del script):
+   - SHEET_ID (ya instalado)
+   - OPS_EMAIL (para alertas)
+   - (Opcional) SLACK_WEBHOOK_URL, EXEC_URL, SHEET_URL
+   - BRAND_NAME, BRAND_COLOR, BRAND_ACCENT, BRAND_LOGO_URL
+3) ¿Acceso? Define si la WebApp será “Usuarios del dominio” o “Cualquiera con el enlace”.
+4) Dame el correo de **on-call** y el canal Slack (si aplica) para cerrar el Runbook.

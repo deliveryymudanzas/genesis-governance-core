@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8">
+<style>
+:root{
+  --primary: <?= brand.primary ?>;
+  --accent:  <?= brand.accent ?>;
+  --accent2: <?= brand.accent2 ?>;
+  --text:    #E5E7EB;
+  --muted:   #9CA3AF;
+  --border:  #1F2937;
+  --bg:      #0B1220;
+  --card:    #0F172A;
+}
+*{box-sizing:border-box} body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:24px;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header img{height:28px;filter: drop-shadow(0 0 1px rgba(0,0,0,.2));}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.brand{font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtle{opacity:.9;color:var(--muted);font-size:13px;margin-bottom:12px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{border:1px solid var(--border);border-radius:12px;padding:16px;min-width:220px;background:var(--card)}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;border:1px solid var(--border)}
+.badge.primary{background:rgba(255,255,255,0.04);border-color:var(--accent);color:var(--accent)}
+.badge.green{background:#064e3b;color:#a7f3d0}.badge.yellow{background:#78350f;color:#fde68a}.badge.red{background:#7f1d1d;color:#fecaca}
+.kpi{font-size:24px;font-weight:800}.unit{opacity:.7;font-size:12px;margin-left:6px}
+.title{font-weight:800;margin-bottom:6px}.delta{font-size:12px;color:var(--muted)}
+button{padding:10px 14px;border:1px solid var(--accent);border-radius:10px;cursor:pointer;background:var(--accent);color:#0B1220;font-weight:700}
+pre{background:#0B1220;border:1px solid var(--border);padding:12px;border-radius:8px;overflow:auto;color:#E5E7EB}
+</style></head><body>
+<header>
+  <? if (brand.logo) { ?><img src="<?= brand.logo ?>" alt="logo"><? } ?>
+  <h1><span class="brand"><?= brand.name ?></span> — Panel Técnico</h1>
+</header>
+
+<div id="trust" style="margin:12px 0;"></div>
+<h3 style="margin:8px 0">KPIs (Δ vs meta)</h3>
+<div id="kpis" class="row"></div>
+<h3 style="margin:12px 0">Narrativa operativa</h3>
+<div id="narrative" class="card"></div>
+<h3 style="margin:12px 0">Acciones</h3>
+<div class="row">
+  <div class="card"><div class="title">Ingesta de evento (demo)</div><button id="btn-action">Enviar evento</button></div>
+  <div class="card"><div class="title">API</div><pre id="curl"></pre></div>
+</div>
+
+<script>
+function trustBadge(s){let c='green',l='Confiable';if(s<60){c='red';l='Bloqueado'}else if(s<75){c='yellow';l='Vigilancia'}return `<span class="badge ${c}">Trust Score: ${s} — ${l}</span>`}
+function delta(k){const d=(Number(k.value)-Number(k.target))||0;const sg=d>0?'+':(d<0?'−':'±');return `${sg}${Math.abs(d)} ${k.unit}`}
+function render(st){
+  const autop = st.autopilotBlocked ? '<span class="badge red">Autopilot OFF</span>' : '<span class="badge green">Autopilot ON</span>';
+  document.getElementById('trust').innerHTML = `<span class="badge primary">Marca: <?= brand.name ?></span> ` + trustBadge(st.trustScore) + ' ' + autop;
+  document.getElementById('kpis').innerHTML=st.kpis.map(k=>`
+    <div class="card">
+      <div class="title">${k.kpi}</div>
+      <div class="kpi">${k.value}<span class="unit">${k.unit}</span></div>
+      <div class="delta">Meta: ${k.target} ${k.unit} · Δ ${delta(k)}</div>
+    </div>`).join('');
+  document.getElementById('narrative').textContent=st.narrative;
+  const url=location.href.split('?')[0];
+  document.getElementById('curl').textContent=`curl -X POST "${url}" -H "Content-Type: application/json" -d '{"type":"ingest_event","source":"cli","payload":{"demo":true}}'`;
+  document.getElementById('btn-action').disabled=st.autopilotBlocked;
+}
+function refresh(){
+  google.script.run
+    .withFailureHandler(err=>alert('Error: '+(err && err.message? err.message : err)))
+    .withSuccessHandler(render)
+    .getState();
+}
+refresh();
+document.getElementById('btn-action').addEventListener('click',function(){
+  google.script.run
+    .withFailureHandler(err=>alert('Error: '+(err && err.message? err.message : err)))
+    .withSuccessHandler(refresh)
+    .ingestTestEvent();
+});
+</script>
+</body></html>

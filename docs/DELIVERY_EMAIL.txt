@@ -1,0 +1,46 @@
+Asunto: [Entrega] GENESIS Governance Core v1 — WebApp, Sheet y Handoff
+
+Hola Manus,
+te comparto la entrega v1 de GENESIS Governance Core (Apps Script + Google Sheets). Incluye tablero Ejecutivo, Panel Técnico, hoja de KPIs y paquete con código + documentación.
+
+Links
+- WebApp – Ejecutivo:
+  https://script.google.com/macros/s/AKfycbyQy-ye_XNTChLBqs0niTe-U8ZEFgAf3OrEN0IL7OOSL5-Yn7WBEIjNZuMFhfyu9BgF/exec
+- WebApp – Técnico:
+  https://script.google.com/macros/s/AKfycbyQy-ye_XNTChLBqs0niTe-U8ZEFgAf3OrEN0IL7OOSL5-Yn7WBEIjNZuMFhfyu9BgF/exec?mode=tech
+- Google Sheet (KPIs):
+  https://docs.google.com/spreadsheets/d/11P1u8NmWnPYYquQPniMI6HjUdqF8VHnDjBtNFllDj3M/edit?usp=drivesdk
+
+Paquete adjunto (código + docs)
+- Adjuntar: GENESIS_Governance_Core_Package_v1_with_URLs.zip
+  (Incluye: Code.gs, frontend_exec.html, frontend_tech.html, appsscript.json, EXECUTIVE_SUMMARY.md, HANDOFF.md, ACTION_PLAN.md)
+
+Qué verás
+- Ejecutivo: Trust Score (0–100), estado de Autopilot (ON/OFF), 4 KPIs (latencia, automatización, costo, rechazos) y narrativa con recomendaciones.
+- Técnico: KPIs con Δ (vs meta), botón para ingestar eventos y ejemplo curl para la API.
+
+Smoke test
+1) Abrir Ejecutivo → verificar Trust Score, Autopilot, KPIs y narrativa.
+2) Abrir Técnico → pulsar “Enviar evento” → debe crearse/actualizarse la pestaña events en el Sheet.
+3) Probar API:
+curl -X POST "https://script.google.com/macros/s/AKfycbyQy-ye_XNTChLBqs0niTe-U8ZEFgAf3OrEN0IL7OOSL5-Yn7WBEIjNZuMFhfyu9BgF/exec" -H "Content-Type: application/json" -d '{"type":"get_state"}'
+curl -X POST "https://script.google.com/macros/s/AKfycbyQy-ye_XNTChLBqs0niTe-U8ZEFgAf3OrEN0IL7OOSL5-Yn7WBEIjNZuMFhfyu9BgF/exec" -H "Content-Type: application/json" -d '{"type":"ingest_event","source":"cli","payload":{"demo":true}}'
+
+Esquema de KPIs (hoja kpis)
+kpi,value,target,unit
+latencia_ms,290,300,ms
+automatizacion_pct,82,80,%
+costo_usd,1.00,1.00,USD
+rechazos,0,0,count
+
+Accesos
+- WebApp: configurar “Quién tiene acceso” según política (público o usuarios del dominio).
+- Sheet: lectura para viewers del tablero; edición solo para operación.
+
+Siguientes pasos sugeridos
+1) Conectar KPIs reales (mantener kpi|value|target|unit).
+2) Ajustar TRUST_FLOOR y _computeTrustScore según negocio.
+3) (Opcional) Activar alertas por email/Slack si trustScore < TRUST_FLOOR.
+4) Etiquetar y publicar v1.1 con accesos definitivos.
+
+Gracias.

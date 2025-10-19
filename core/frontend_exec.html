@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 24px; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; }
+      .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; min-width: 220px; }
+      .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-weight: 600; }
+      .badge.green { background: #e8f5e9; color: #1b5e20; }
+      .badge.yellow { background: #fff8e1; color: #ff6f00; }
+      .badge.red { background: #ffebee; color: #b71c1c; }
+      .kpi { font-size: 24px; font-weight: 700; }
+      .unit { opacity: 0.7; font-size: 12px; margin-left: 4px; }
+      .title { font-weight: 700; margin-bottom: 8px; }
+      .subtle { opacity: 0.7; font-size: 13px; }
+      button { padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+      .primary { background: #111827; color: white; }
+      .cta { display: inline-block; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>GÉNESIS — Tablero Ejecutivo</h1>
+    <div class="subtle">Ciclos &lt; 290s · &gt; 82% automatizado · ≤ 1.00 USD/ciclo · 0 rechazos</div>
+    <div id="trust" style="margin:12px 0;"></div>
+    <h3>Indicadores clave</h3>
+    <div id="kpis" class="row"></div>
+    <h3>Estatus</h3>
+    <div id="narrative" class="card"></div>
+    <div style="margin-top:16px;">
+      <button class="primary" id="cta-demo">Solicitar demo privada</button>
+      <a class="cta" id="cta-alt" href="#" target="_blank">Ver reporte en vivo</a>
+    </div>
+    <script>
+      function trustBadge(score) {
+        let cls = 'green', label = 'Confiable';
+        if (score < 60) { cls = 'red'; label = 'Bloqueado'; }
+        else if (score < 75) { cls = 'yellow'; label = 'Vigilancia'; }
+        return `<span class="badge ${cls}">Trust Score: ${score} — ${label}</span>`
+      }
+      function render(state) {
+        document.getElementById('trust').innerHTML = trustBadge(state.trustScore) +
+          (state.autopilotBlocked ? ' <span class="badge red">Autopilot OFF</span>' : ' <span class="badge green">Autopilot ON</span>');
+        const filterKeys = ['latencia_ms','automatizacion_pct','costo_usd','rechazos'];
+        const kpiHtml = state.kpis.filter(k => filterKeys.includes(String(k.kpi).toLowerCase())).map(k => `
+          <div class="card">
+            <div class="title">${k.kpi}</div>
+            <div class="kpi">${k.value}<span class="unit">${k.unit}</span></div>
+            <div class="subtle">Meta: ${k.target} ${k.unit}</div>
+          </div>
+        `).join('');
+        document.getElementById('kpis').innerHTML = kpiHtml;
+        document.getElementById('narrative').textContent = state.narrative;
+      }
+      function refresh() { google.script.run.withSuccessHandler(render).getState(); }
+      refresh();
+      document.getElementById('cta-demo').addEventListener('click', () => {
+        google.script.run.withSuccessHandler(refresh).ingestTestEvent();
+        alert('Listo. Agendamos tu demo. (Demo: se registró un evento)');
+      });
+      document.getElementById('cta-alt').href = location.href;
+    </script>
+  </body>
+</html>

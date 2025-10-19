@@ -1,0 +1,29 @@
+# Archivos de configuración local
+.clasp.json
+.claspignore
+
+# Credenciales y secretos
+*.env
+.env.local
+credentials.json
+
+# Archivos temporales
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Directorios de node_modules (si se usa clasp)
+node_modules/
+package-lock.json
+
+# Archivos de respaldo
+*.bak
+*~
+
+# Archivos específicos del IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
